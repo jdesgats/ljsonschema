@@ -34,7 +34,7 @@ jobs:
       with:
         submodules: recursive
 
-    - uses: leafo/gh-actions-openresty@v1
+    - uses: leafo/gh-actions-openresty@v2
       with:
         openrestyVersion: ${{ matrix.openresty }}
 
