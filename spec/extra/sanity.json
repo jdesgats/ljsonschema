@@ -101,5 +101,54 @@
         "valid": true
       }
     ]
+  },
+  {
+    "description": "numeric string property names in properties",
+    "schema": {
+      "type": "object",
+      "properties": {
+        "number": { "type": "number" },
+        "123456": { "type": "string" }
+      }
+    },
+    "tests": [
+      {
+        "description": "valid: both properties have correct types",
+        "data": { "number": 42, "123456": "hello" },
+        "valid": true
+      },
+      {
+        "description": "invalid: numeric-named property has wrong type",
+        "data": { "number": 42, "123456": 999 },
+        "valid": false
+      },
+      {
+        "description": "valid: numeric-named property is absent (not required)",
+        "data": { "number": 42 },
+        "valid": true
+      }
+    ]
+  },
+  {
+    "description": "numeric string property names in required",
+    "schema": {
+      "type": "object",
+      "properties": {
+        "123456": { "type": "string" }
+      },
+      "required": ["123456"]
+    },
+    "tests": [
+      {
+        "description": "valid: required numeric-named property is present",
+        "data": { "123456": "hello" },
+        "valid": true
+      },
+      {
+        "description": "invalid: required numeric-named property is absent",
+        "data": { "foo": "bar" },
+        "valid": false
+      }
+    ]
   }
 ]

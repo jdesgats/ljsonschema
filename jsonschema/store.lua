@@ -45,6 +45,25 @@ local function decodepart(part)
   return n and (n+1) or urlunescape(part)
 end
 
+-- These schema keywords map string keys to subschemas, their children must
+-- never be treated as numeric array indices even when the key looks numeric
+-- (e.g. a property named "123456").
+local string_key_parents = {
+  properties = true,
+  patternProperties = true,
+  definitions = true,
+  dependencies = true,
+}
+
+-- Like decodepart, but skips the numeric conversion when the parent key is a
+-- schema map (properties/patternProperties/definitions/dependencies).
+local function decode_key(part, parent)
+  if string_key_parents[parent] then
+    return urlunescape(part)
+  end
+  return decodepart(part)
+end
+
 
 -- a reference points to a particular node of a particular schema in the store
 local ref_mt = {}
@@ -53,8 +72,10 @@ ref_mt.__index = ref_mt
 function ref_mt:child(items)
   if not (items and items[1]) then return self end
   local schema = self:resolve()
+  local prev_node = nil
   for _, node in ipairs(items) do
-    schema = assert(schema[decodepart(node)])
+    schema = assert(schema[decode_key(node, prev_node)])
+    prev_node = node
   end
   return setmetatable({ store=self.store, schema=schema }, ref_mt)
 end
